@@ -1,129 +1,93 @@
-"use client";
+import Link from "next/link";
+import { Phone, Check, GraduationCap, Languages, MapPin } from "lucide-react";
+import { SITE, STATS } from "@/lib/site";
 
-import { ArrowRight, Phone } from "lucide-react";
+const assurances = [
+  "Free, no-obligation consultation",
+  "One broker from first call to settlement",
+  "Decisions typically within 24–48 hours",
+];
 
-const stats = [
-  { value: "500+", label: "Clients Helped" },
-  { value: "65+",  label: "Lender Partners" },
-  { value: "4+",   label: "Years Experience" },
+const credentials = [
+  { icon: GraduationCap, text: "Diploma of Finance & Mortgage Broking" },
+  { icon: Languages, text: "English & Arabic speaking" },
+  { icon: MapPin, text: "Melbourne based · Australia-wide" },
 ];
 
 export function HeroSection() {
   return (
-    <div
-      className="relative pt-28 sm:pt-32 pb-20 sm:pb-24"
-      style={{ backgroundColor: "#141A5D" }}
+    <section
+      aria-labelledby="hero-title"
+      className="on-dark relative pt-[calc(var(--header-h)+3rem)] pb-16 sm:pt-[calc(var(--header-h)+4.5rem)] sm:pb-24"
+      style={{ backgroundColor: "var(--navy)", backgroundImage: "radial-gradient(ellipse 70% 60% at 85% 0%, rgba(37,55,165,0.55), transparent)" }}
     >
-      {/* Subtle radial glow */}
-      <div
-        aria-hidden
-        style={{
-          position: "absolute",
-          top: 0,
-          left: "50%",
-          transform: "translateX(-50%)",
-          width: "800px",
-          height: "500px",
-          background: "radial-gradient(ellipse at 50% 0%, rgba(37,55,165,0.6) 0%, transparent 70%)",
-          pointerEvents: "none",
-        }}
-      />
-
-      <div className="container mx-auto relative">
-        <div className="max-w-3xl mx-auto text-center">
-          {/* Gold label chip */}
-          <div className="inline-block mb-8">
-            <span className="label-chip">Melbourne&apos;s Trusted Finance Broker</span>
-          </div>
-
-          {/* Headline */}
+      <div className="container grid items-center gap-12 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
+        <div>
+          <p className="eyebrow mb-5">Finance broker · Melbourne</p>
           <h1
-            className="text-4xl sm:text-5xl md:text-[3.75rem] font-bold leading-[1.1] mb-6"
-            style={{ fontFamily: "var(--font-heading)", letterSpacing: "-0.025em", color: "#FFFFFF" }}
+            id="hero-title"
+            className="text-[2.25rem] leading-[1.08] sm:text-5xl lg:text-[3.5rem] font-bold mb-6"
+            style={{ color: "#fff" }}
           >
-            Finance Solutions{" "}
-            <span style={{ color: "#F4C542" }}>Tailored To Your Goals</span>
+            The right loan, from a broker who <span style={{ color: "var(--gold)" }}>works for you.</span>
           </h1>
-
-          {/* Subheading */}
-          <p
-            className="text-lg sm:text-xl mb-10 leading-relaxed max-w-xl mx-auto"
-            style={{ color: "rgba(255,255,255,0.65)" }}
-          >
-            Home loans, refinancing, vehicle finance and business lending.
-            Melbourne based, servicing Australia-wide.
+          <p className="text-lg leading-relaxed mb-8 max-w-xl" style={{ color: "rgba(255,255,255,0.78)" }}>
+            Home loans, refinancing, vehicle and business finance. Moe compares 65+ lenders, handles the paperwork
+            and stays with you long after settlement.
           </p>
 
-          {/* CTAs */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-14">
-            <a
-              href="/contact"
-              aria-label="Book a call with Moe"
-              className="btn-secondary w-full sm:w-auto group inline-flex items-center justify-center gap-2"
-              style={{ fontSize: "1rem", padding: "1rem 2rem", minHeight: "52px" }}
-            >
-              Book A Free Call
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden />
-            </a>
-            <a
-              href="#services"
-              aria-label="See our finance services"
-              className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-8 py-4 rounded-xl font-bold text-base transition-all duration-200"
-              style={{
-                minHeight: "52px",
-                border: "1.5px solid rgba(255,255,255,0.25)",
-                color: "#FFFFFF",
-              }}
-              onMouseEnter={e => {
-                e.currentTarget.style.borderColor = "rgba(255,255,255,0.5)";
-                e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.06)";
-              }}
-              onMouseLeave={e => {
-                e.currentTarget.style.borderColor = "rgba(255,255,255,0.25)";
-                e.currentTarget.style.backgroundColor = "transparent";
-              }}
-            >
-              See Our Services
+          <div className="flex flex-col sm:flex-row gap-3 mb-8">
+            <Link href="/contact/" className="btn btn-gold btn-lg">
+              Book a free call
+            </Link>
+            <a href={SITE.phoneHref} className="btn btn-ghost-light btn-lg">
+              <Phone className="w-4 h-4" aria-hidden />
+              {SITE.phoneDisplay}
             </a>
           </div>
 
-          {/* Stats */}
-          <div
-            className="flex flex-wrap items-center justify-center gap-8 sm:gap-16 pt-10"
-            style={{ borderTop: "1px solid rgba(255,255,255,0.1)" }}
-          >
-            {stats.map(({ value, label }) => (
+          <ul className="space-y-2.5">
+            {assurances.map((a) => (
+              <li key={a} className="flex items-center gap-2.5 text-[0.9375rem]" style={{ color: "rgba(255,255,255,0.82)" }}>
+                <Check className="w-4 h-4 flex-shrink-0" style={{ color: "var(--gold)" }} strokeWidth={2.5} aria-hidden />
+                {a}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Trust panel */}
+        <div
+          className="rounded-2xl p-6 sm:p-8"
+          style={{ backgroundColor: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.14)" }}
+        >
+          <dl className="grid grid-cols-3 gap-4 pb-6 mb-6" style={{ borderBottom: "1px solid rgba(255,255,255,0.14)" }}>
+            {STATS.map(({ value, label }) => (
               <div key={label} className="text-center">
-                <p
-                  className="text-3xl sm:text-4xl font-bold mb-1"
-                  style={{ fontFamily: "var(--font-heading)", color: "#F4C542" }}
-                >
+                <dt className="sr-only">{label}</dt>
+                <dd className="text-3xl sm:text-4xl font-bold" style={{ fontFamily: "var(--font-heading)", color: "var(--gold)" }}>
                   {value}
-                </p>
-                <p className="text-sm" style={{ color: "rgba(255,255,255,0.5)" }}>{label}</p>
+                </dd>
+                <dd className="text-xs sm:text-sm mt-1" style={{ color: "rgba(255,255,255,0.7)" }} aria-hidden>
+                  {label}
+                </dd>
               </div>
             ))}
-          </div>
-
-          {/* Quick contact */}
-          <div
-            className="flex items-center justify-center gap-2 mt-8 text-sm"
-            style={{ color: "rgba(255,255,255,0.4)" }}
-          >
-            <Phone className="w-3.5 h-3.5" aria-hidden />
-            <span>Call or text:</span>
-            <a
-              href="tel:+61481293396"
-              className="font-medium transition-colors duration-200"
-              style={{ color: "rgba(255,255,255,0.65)" }}
-              onMouseEnter={e => (e.currentTarget.style.color = "#F4C542")}
-              onMouseLeave={e => (e.currentTarget.style.color = "rgba(255,255,255,0.65)")}
-            >
-              +61 481 293 396
-            </a>
-          </div>
+          </dl>
+          <p className="text-sm font-semibold text-white mb-1">{SITE.broker}</p>
+          <p className="text-sm mb-4" style={{ color: "rgba(255,255,255,0.7)" }}>
+            Principal Broker, Moe Financial
+          </p>
+          <ul className="space-y-3">
+            {credentials.map(({ icon: Icon, text }) => (
+              <li key={text} className="flex items-center gap-3 text-sm" style={{ color: "rgba(255,255,255,0.82)" }}>
+                <Icon className="w-4 h-4 flex-shrink-0" style={{ color: "var(--gold)" }} aria-hidden />
+                {text}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

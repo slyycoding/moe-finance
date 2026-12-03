@@ -2,56 +2,40 @@ import type { Metadata } from "next";
 import { Navbar } from "@/components/sections/navbar";
 import { ContactSection } from "@/components/sections/contact-section";
 import { FooterSection } from "@/components/sections/footer-section";
+import { MobileActionBar } from "@/components/sections/mobile-action-bar";
 
 export const metadata: Metadata = {
-  title: "Contact — Get In Touch With Moe",
+  title: "Contact Moe — Book a Free Finance Consultation",
   description:
-    "Ready to get started? Contact Moe Financial today. Home loans, refinancing, vehicle finance and business lending. Melbourne based, Australia-wide. Free consultation, no obligation.",
-  alternates: { canonical: "https://moefinancial.com.au/contact" },
+    "Book a free, no-obligation call with Melbourne finance broker Moe Financial. Home loans, refinancing, vehicle and business finance — Australia-wide. Usually responds within 24 hours.",
+  alternates: { canonical: "/contact/" },
+  openGraph: { url: "/contact/" },
 };
 
 export default function ContactPage() {
   return (
     <>
-      <header>
-        <Navbar />
-      </header>
-
-      <main id="main-content" style={{ backgroundColor: "#F8FAFC" }}>
-        {/* Page header */}
-        <div
-          className="pt-28 sm:pt-32 pb-12 sm:pb-16 text-center"
-          style={{ backgroundColor: "#141A5D" }}
+      <Navbar />
+      <main id="main-content">
+        <section
+          aria-labelledby="contact-title"
+          className="on-dark pt-[calc(var(--header-h)+2.5rem)] pb-10 sm:pt-[calc(var(--header-h)+3.5rem)] sm:pb-14"
+          style={{ backgroundColor: "var(--navy)" }}
         >
-          <div className="container mx-auto">
-            <span className="label-chip mb-5 inline-block">Free Consultation</span>
-            <h1
-              className="text-3xl sm:text-5xl font-bold mb-4"
-              style={{
-                fontFamily: "var(--font-heading)",
-                letterSpacing: "-0.025em",
-                color: "#FFFFFF",
-              }}
-            >
-              Let&apos;s Talk Finance
+          <div className="container">
+            <p className="eyebrow mb-3">Free consultation</p>
+            <h1 id="contact-title" className="text-3xl sm:text-5xl font-bold mb-3" style={{ color: "#fff" }}>
+              Let&apos;s talk finance
             </h1>
-            <p
-              className="text-base sm:text-lg max-w-md mx-auto"
-              style={{ color: "rgba(255,255,255,0.6)" }}
-            >
-              No pressure. No jargon. Just an honest conversation about your options.
+            <p className="text-base sm:text-lg max-w-xl" style={{ color: "rgba(255,255,255,0.78)" }}>
+              No pressure and no jargon — just an honest conversation about your options.
             </p>
           </div>
-        </div>
-
-        <section aria-label="Contact form">
-          <ContactSection />
         </section>
+        <ContactSection />
       </main>
-
-      <footer>
-        <FooterSection />
-      </footer>
+      <FooterSection />
+      <MobileActionBar />
     </>
   );
 }

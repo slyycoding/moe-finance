@@ -1,262 +1,118 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { Menu, X, ArrowRight, Phone } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { Menu, X, Phone } from "lucide-react";
+import { MoeLogo } from "@/components/logo";
+import { SITE } from "@/lib/site";
 
-function MoeLogo({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 200 44" fill="none" aria-label="Moe Financial" className={className}>
-      <text
-        x="1" y="36"
-        fontFamily="Georgia, 'Times New Roman', serif"
-        fontSize={40}
-        fontWeight={400}
-        fill="transparent"
-        stroke="#F4C542"
-        strokeWidth={1.8}
-        strokeLinejoin="round"
-        letterSpacing={-1}
-      >
-        Moe
-      </text>
-      <line x1="90" y1="6" x2="90" y2="38" stroke="#F4C542" strokeWidth={0.75} opacity={0.4} />
-      <text
-        x={97} y="26"
-        fontFamily="var(--font-body, 'Hanken Grotesk', sans-serif)"
-        fontSize={11}
-        fontWeight={500}
-        fill="rgba(255,255,255,0.5)"
-        letterSpacing={2.5}
-      >
-        FINANCIAL
-      </text>
-    </svg>
-  );
-}
-
+// Absolute hash links so they also work from /contact/
 const navLinks = [
-  { label: "Services",  href: "#services" },
-  { label: "Process",   href: "#process" },
-  { label: "Reviews",   href: "#testimonials" },
-  { label: "About",     href: "#about" },
-  { label: "Contact",   href: "/contact" },
+  { label: "Services", href: "/#services" },
+  { label: "How It Works", href: "/#process" },
+  { label: "About", href: "/#about" },
+  { label: "Reviews", href: "/#reviews" },
+  { label: "FAQ", href: "/#faq" },
 ];
 
 export function Navbar() {
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const [open, setOpen] = useState(false);
   const menuBtnRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => { setMounted(true); }, []);
-
   useEffect(() => {
+    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { setMobileOpen(false); menuBtnRef.current?.focus(); }
+      if (e.key === "Escape") {
+        setOpen(false);
+        menuBtnRef.current?.focus();
+      }
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, []);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [open]);
 
-  useEffect(() => {
-    document.body.style.overflow = mobileOpen ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
-  }, [mobileOpen]);
+  const close = () => setOpen(false);
 
   return (
-    <>
-      <style>{`
-        @keyframes slideInRight {
-          from { opacity: 0; transform: translateX(100%); }
-          to   { opacity: 1; transform: translateX(0); }
-        }
-        @keyframes fadeSlideUp {
-          from { opacity: 0; transform: translateY(8px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-        .mobile-menu-enter {
-          animation: slideInRight 280ms cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-        }
-        .mobile-nav-item {
-          opacity: 0;
-          animation: fadeSlideUp 220ms ease-out forwards;
-        }
-        .mobile-nav-item-0 { animation-delay: 80ms; }
-        .mobile-nav-item-1 { animation-delay: 130ms; }
-        .mobile-nav-item-2 { animation-delay: 180ms; }
-        .mobile-nav-item-3 { animation-delay: 230ms; }
-        .mobile-nav-item-4 { animation-delay: 280ms; }
-        .mobile-actions-enter {
-          opacity: 0;
-          animation: fadeSlideUp 220ms ease-out 320ms forwards;
-        }
-        .mobile-cta-btn {
-          transition: transform 0.15s ease, box-shadow 0.15s ease;
-        }
-        .mobile-cta-btn:active { transform: scale(0.97); }
-        .mobile-cta-primary:hover,
-        .mobile-cta-primary:focus-visible {
-          box-shadow: 0 0 0 3px rgba(244,197,66,0.3), 0 4px 16px rgba(244,197,66,0.2);
-        }
-        .mobile-nav-link { transition: background-color 0.15s ease, color 0.15s ease; }
-        .mobile-nav-link:hover .nav-arrow,
-        .mobile-nav-link:active .nav-arrow { transform: translateX(4px); }
-        .mobile-nav-link:active { background-color: rgba(255,255,255,0.06) !important; }
-        .nav-arrow { transition: transform 0.15s ease; }
-        @media (prefers-reduced-motion: reduce) {
-          .mobile-menu-enter, .mobile-nav-item, .mobile-actions-enter {
-            animation: none; opacity: 1;
-          }
-        }
-      `}</style>
+    <header className="on-dark fixed inset-x-0 top-0 z-50" style={{ backgroundColor: "var(--navy)" }}>
+      <div className="container flex items-center justify-between" style={{ height: "var(--header-h)" }}>
+        <Link href="/" aria-label="Moe Financial — home" className="flex-shrink-0" onClick={close}>
+          <MoeLogo className="h-8 sm:h-9 w-auto" />
+        </Link>
 
-      <nav
-        aria-label="Main navigation"
-        className="fixed top-0 left-0 right-0 z-50"
-        style={{ backgroundColor: "#141A5D" }}
-      >
-        <div className="container mx-auto">
-          <div className="flex items-center justify-between" style={{ height: "68px" }}>
-            <a href="/" aria-label="Moe Financial — home" className="flex-shrink-0">
-              <MoeLogo className="h-8 sm:h-9 w-auto" />
-            </a>
+        <nav aria-label="Main" className="hidden lg:block">
+          <ul className="flex items-center gap-7">
+            {navLinks.map(({ label, href }) => (
+              <li key={href}>
+                <a href={href} className="link-muted text-sm font-medium">
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
-            {/* Desktop nav */}
-            <ul className="hidden md:flex items-center gap-8 list-none" role="list">
-              {navLinks.map(({ label, href }) => (
-                <li key={label}>
-                  <a
-                    href={href}
-                    className="text-sm font-medium transition-colors duration-200"
-                    style={{ color: "rgba(255,255,255,0.65)" }}
-                    onMouseEnter={e => (e.currentTarget.style.color = "#FFFFFF")}
-                    onMouseLeave={e => (e.currentTarget.style.color = "rgba(255,255,255,0.65)")}
-                  >
-                    {label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-
-            {/* Desktop CTA */}
-            <div className="hidden md:flex items-center gap-4">
-              <a
-                href="tel:+61481293396"
-                className="text-sm font-medium transition-colors duration-200"
-                style={{ color: "rgba(255,255,255,0.5)" }}
-                aria-label="Call Moe"
-                onMouseEnter={e => (e.currentTarget.style.color = "#FFFFFF")}
-                onMouseLeave={e => (e.currentTarget.style.color = "rgba(255,255,255,0.5)")}
-              >
-                +61 481 293 396
-              </a>
-              <a
-                href="/contact"
-                aria-label="Book a call with Moe"
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg font-bold text-sm group transition-all duration-200"
-                style={{ backgroundColor: "#F4C542", color: "#141A5D", minHeight: "40px" }}
-                onMouseEnter={e => {
-                  e.currentTarget.style.backgroundColor = "#E0B030";
-                  e.currentTarget.style.boxShadow = "0 0 0 3px rgba(244,197,66,0.25)";
-                }}
-                onMouseLeave={e => {
-                  e.currentTarget.style.backgroundColor = "#F4C542";
-                  e.currentTarget.style.boxShadow = "none";
-                }}
-              >
-                Book A Call
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
-              </a>
-            </div>
-
-            {/* Mobile hamburger */}
-            <button
-              ref={menuBtnRef}
-              aria-label={mobileOpen ? "Close menu" : "Open menu"}
-              aria-expanded={mobileOpen}
-              aria-controls="mobile-menu"
-              className="md:hidden w-10 h-10 flex items-center justify-center rounded-lg transition-colors"
-              style={{ border: "1px solid rgba(255,255,255,0.15)", color: "rgba(255,255,255,0.8)" }}
-              onClick={() => setMobileOpen(o => !o)}
-            >
-              {mobileOpen ? <X className="w-4 h-4" aria-hidden /> : <Menu className="w-4 h-4" aria-hidden />}
-            </button>
-          </div>
+        <div className="hidden md:flex items-center gap-5">
+          <a href={SITE.phoneHref} className="link-muted inline-flex items-center gap-2 text-sm font-medium">
+            <Phone className="w-4 h-4" aria-hidden />
+            {SITE.phoneDisplay}
+          </a>
+          <Link href="/contact/" className="btn btn-gold" style={{ minHeight: 42, padding: "0.625rem 1.125rem", fontSize: "0.875rem" }}>
+            Book a free call
+          </Link>
         </div>
-      </nav>
 
-      {/* Mobile menu — slide in from right */}
-      {mobileOpen && mounted && (
+        <button
+          ref={menuBtnRef}
+          type="button"
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+          className="md:hidden flex items-center justify-center w-11 h-11 rounded-lg text-white"
+          style={{ border: "1px solid rgba(255,255,255,0.2)" }}
+          onClick={() => setOpen((o) => !o)}
+        >
+          {open ? <X className="w-5 h-5" aria-hidden /> : <Menu className="w-5 h-5" aria-hidden />}
+        </button>
+      </div>
+
+      {open && (
         <div
           id="mobile-menu"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Navigation menu"
-          className="mobile-menu-enter fixed inset-0 z-40 flex flex-col pt-[68px]"
-          style={{ backgroundColor: "#141A5D" }}
+          className="md:hidden fixed inset-x-0 bottom-0 flex flex-col overflow-y-auto px-5 pb-8"
+          style={{ top: "var(--header-h)", backgroundColor: "var(--navy)" }}
         >
-          <nav aria-label="Mobile navigation" className="flex flex-col flex-1 px-4 py-6 overflow-y-auto">
-            <ul className="list-none space-y-0 mb-8" role="list">
-              {navLinks.map(({ label, href }, i) => (
-                <li key={label} className={`mobile-nav-item mobile-nav-item-${i}`}>
-                  <a
-                    href={href}
-                    onClick={() => setMobileOpen(false)}
-                    className="mobile-nav-link flex items-center justify-between py-4 px-3 rounded-lg text-base font-medium"
-                    style={{
-                      borderBottom: "1px solid rgba(255,255,255,0.08)",
-                      color: "rgba(255,255,255,0.75)",
-                    }}
-                  >
+          <nav aria-label="Mobile" className="flex-1">
+            <ul>
+              {navLinks.map(({ label, href }) => (
+                <li key={href} style={{ borderBottom: "1px solid rgba(255,255,255,0.1)" }}>
+                  <a href={href} onClick={close} className="block py-4 text-lg font-medium text-white">
                     {label}
-                    <ArrowRight
-                      className="nav-arrow w-4 h-4"
-                      style={{ color: "rgba(255,255,255,0.3)" }}
-                      aria-hidden
-                    />
                   </a>
                 </li>
               ))}
+              <li style={{ borderBottom: "1px solid rgba(255,255,255,0.1)" }}>
+                <Link href="/contact/" onClick={close} className="block py-4 text-lg font-medium text-white">
+                  Contact
+                </Link>
+              </li>
             </ul>
-
-            {/* Action buttons */}
-            <div className="mobile-actions-enter flex flex-col gap-3 mt-auto">
-              <a
-                href="/contact"
-                onClick={() => setMobileOpen(false)}
-                aria-label="Book a call with Moe"
-                className="mobile-cta-btn mobile-cta-primary flex items-center justify-center gap-2 py-4 rounded-xl font-bold text-base"
-                style={{ backgroundColor: "#F4C542", color: "#141A5D", minHeight: "54px" }}
-              >
-                Book A Call
-                <ArrowRight className="w-4 h-4" aria-hidden />
-              </a>
-
-              <a
-                href="tel:+61481293396"
-                onClick={() => setMobileOpen(false)}
-                aria-label="Call Moe on +61 481 293 396"
-                className="mobile-cta-btn flex items-center justify-center gap-2 py-4 rounded-xl font-semibold text-sm"
-                style={{
-                  border: "1.5px solid rgba(255,255,255,0.2)",
-                  color: "rgba(255,255,255,0.75)",
-                  minHeight: "50px",
-                }}
-                onMouseEnter={e => {
-                  e.currentTarget.style.borderColor = "rgba(244,197,66,0.5)";
-                  e.currentTarget.style.color = "#F4C542";
-                }}
-                onMouseLeave={e => {
-                  e.currentTarget.style.borderColor = "rgba(255,255,255,0.2)";
-                  e.currentTarget.style.color = "rgba(255,255,255,0.75)";
-                }}
-              >
-                <Phone className="w-4 h-4" aria-hidden />
-                +61 481 293 396
-              </a>
-            </div>
           </nav>
+          <div className="flex flex-col gap-3 pt-8">
+            <Link href="/contact/" onClick={close} className="btn btn-gold btn-lg w-full">
+              Book a free call
+            </Link>
+            <a href={SITE.phoneHref} className="btn btn-ghost-light btn-lg w-full">
+              <Phone className="w-4 h-4" aria-hidden />
+              Call {SITE.phoneDisplay}
+            </a>
+          </div>
         </div>
       )}
-    </>
+    </header>
   );
 }

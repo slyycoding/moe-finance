@@ -1,16 +1,12 @@
 import type { MetadataRoute } from "next";
+import { SITE } from "@/lib/site";
 
 export const dynamic = "force-static";
 
-const BASE = "https://moefinancial.com.au";
-
 export default function sitemap(): MetadataRoute.Sitemap {
+  const lastModified = new Date();
   return [
-    {
-      url: BASE,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 1,
-    },
+    { url: `${SITE.url}/`, lastModified, changeFrequency: "monthly", priority: 1 },
+    { url: `${SITE.url}/contact/`, lastModified, changeFrequency: "yearly", priority: 0.8 },
   ];
 }

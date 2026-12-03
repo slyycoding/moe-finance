@@ -1,78 +1,64 @@
 "use client";
 
-import { Phone, Mail, MapPin, CheckCircle, ArrowRight, Clock } from "lucide-react";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { Phone, Mail, MapPin, Clock, CheckCircle2, Lock } from "lucide-react";
+import { LOAN_TYPES, SITE } from "@/lib/site";
 
-const loanTypes = [
-  "Home Loan",
-  "Refinancing",
-  "First Home Buyer",
-  "Vehicle Finance",
-  "Business Finance",
-  "Equipment Finance",
-  "Personal Loan",
-  "Credit Impaired Lending",
-  "Not Sure Yet",
-];
+const FORMSPREE_ENDPOINT = "https://formspree.io/f/mojbepdp";
 
 const contactDetails = [
-  { icon: Phone,  label: "Call or Text",  value: "+61 481 293 396",              href: "tel:+61481293396" },
-  { icon: Mail,   label: "Email",          value: "contact@moefinancial.com.au",  href: "mailto:contact@moefinancial.com.au" },
-  { icon: MapPin, label: "Location",       value: "Melbourne, VIC — Australia-wide", href: null },
-  { icon: Clock,  label: "Response Time",  value: "Typically within 24 hours",   href: null },
+  { icon: Phone, label: "Call or text", value: SITE.phoneDisplay, href: SITE.phoneHref },
+  { icon: Mail, label: "Email", value: SITE.email, href: SITE.emailHref },
+  { icon: MapPin, label: "Location", value: "Melbourne, VIC — servicing Australia-wide", href: null },
+  { icon: Clock, label: "Response time", value: "Usually within 24 hours", href: null },
 ];
 
-const fieldStyle: React.CSSProperties = {
-  width: "100%",
-  padding: "0.8125rem 1rem",
-  borderRadius: "8px",
-  border: "1px solid #E2E8F0",
-  fontSize: "16px",
-  color: "#1E293B",
-  backgroundColor: "#FFFFFF",
-  outline: "none",
-  transition: "border-color 0.15s ease, box-shadow 0.15s ease",
-  fontFamily: "var(--font-body, sans-serif)",
-};
-
 type Status = "idle" | "submitting" | "success" | "error";
+type Fields = "name" | "phone" | "email" | "message";
+
+function validate(data: Record<string, string>) {
+  const errs: Partial<Record<Fields, string>> = {};
+  if (!data.name?.trim()) errs.name = "Please enter your name";
+  if (!data.phone?.trim()) errs.phone = "Please enter a phone number";
+  else if (data.phone.replace(/\D/g, "").length < 8) errs.phone = "Please enter a valid phone number";
+  if (!data.email?.trim()) errs.email = "Please enter your email";
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) errs.email = "Please enter a valid email address";
+  if (!data.message?.trim()) errs.message = "Please tell Moe a little about what you need";
+  return errs;
+}
 
 export function ContactSection() {
-  const ids = {
-    name: useId(),
-    phone: useId(),
-    email: useId(),
-    loanType: useId(),
-    message: useId(),
-  };
+  const uid = useId();
+  const id = (f: string) => `${uid}-${f}`;
+  const formRef = useRef<HTMLFormElement>(null);
   const [status, setStatus] = useState<Status>("idle");
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<Partial<Record<Fields, string>>>({});
+  const loanTypeRef = useRef<HTMLSelectElement>(null);
 
-  function validate(data: Record<string, string>) {
-    const errs: Record<string, string> = {};
-    if (!data.name?.trim()) errs.name = "Name is required";
-    if (!data.phone?.trim()) errs.phone = "Phone is required";
-    if (!data.email?.trim()) {
-      errs.email = "Email is required";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
-      errs.email = "Enter a valid email address";
+  // Pre-select the finance type when arriving from a service link (/contact/?type=…)
+  useEffect(() => {
+    const type = new URLSearchParams(window.location.search).get("type");
+    if (type && loanTypeRef.current && (LOAN_TYPES as readonly string[]).includes(type)) {
+      loanTypeRef.current.value = type;
     }
-    if (!data.message?.trim()) errs.message = "Please include a message";
-    return errs;
-  }
+  }, []);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const formData = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
-    const errs = validate(formData);
-    if (Object.keys(errs).length > 0) { setErrors(errs); return; }
-    setErrors({});
+    const data = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    const errs = validate(data);
+    setErrors(errs);
+    const firstInvalid = (Object.keys(errs) as Fields[])[0];
+    if (firstInvalid) {
+      formRef.current?.querySelector<HTMLElement>(`[name="${firstInvalid}"]`)?.focus();
+      return;
+    }
     setStatus("submitting");
     try {
-      const res = await fetch("https://formspree.io/f/mojbepdp", {
+      const res = await fetch(FORMSPREE_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(data),
       });
       setStatus(res.ok ? "success" : "error");
     } catch {
@@ -80,305 +66,140 @@ export function ContactSection() {
     }
   }
 
+  const fieldProps = (name: Fields) => ({
+    id: id(name),
+    name,
+    className: "field",
+    "aria-invalid": errors[name] ? true : undefined,
+    "aria-describedby": errors[name] ? id(`${name}-err`) : undefined,
+    required: true,
+  });
+
+  const errorFor = (name: Fields) =>
+    errors[name] ? (
+      <p id={id(`${name}-err`)} className="field-error">
+        {errors[name]}
+      </p>
+    ) : null;
+
   return (
-    <div className="py-16 sm:py-24" style={{ backgroundColor: "#F8FAFC" }}>
-      <div className="container mx-auto" style={{ maxWidth: "1100px" }}>
-
-        {/* Section header */}
-        <div className="max-w-xl mx-auto text-center mb-12">
-          <span className="label-chip-navy mb-4 inline-block">Get In Touch</span>
-          <h2
-            className="text-3xl sm:text-4xl font-bold mb-4"
-            style={{ fontFamily: "var(--font-heading)", letterSpacing: "-0.02em", color: "#1E293B" }}
-          >
-            Let&apos;s Build Your Plan
-          </h2>
-          <p className="text-base leading-relaxed" style={{ color: "#64748B" }}>
-            No pressure. No jargon. A clear conversation about your options and the best path forward.
+    <div className="py-12 sm:py-20" style={{ backgroundColor: "var(--bg)" }}>
+      <div className="container grid gap-8 lg:grid-cols-[1fr_1.35fr] lg:gap-12 items-start">
+        {/* Contact details */}
+        <div className="order-2 lg:order-1 space-y-3">
+          <h2 className="text-xl font-semibold mb-2">Prefer to talk directly?</h2>
+          <p className="text-[0.9375rem] leading-relaxed mb-4" style={{ color: "var(--text-body)" }}>
+            No call centres or phone trees — Moe responds personally to every enquiry.
           </p>
-        </div>
-
-        {/* Two-column layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.2fr] gap-8 lg:gap-10 items-start">
-
-          {/* Left — contact information */}
-          <div className="flex flex-col gap-4">
-
-            <p className="text-sm leading-relaxed mb-1" style={{ color: "#475569" }}>
-              Reach Moe directly — no phone trees, no waiting rooms. He responds personally to every enquiry.
-            </p>
-
-            {/* Contact detail cards */}
+          <ul className="space-y-3">
             {contactDetails.map(({ icon: Icon, label, value, href }) => (
-              <div
-                key={label}
-                className="flex items-center gap-4 p-4 rounded-xl transition-colors duration-200"
-                style={{ backgroundColor: "#FFFFFF", border: "1px solid #E2E8F0" }}
-              >
-                <div
-                  className="w-11 h-11 rounded-lg flex items-center justify-center flex-shrink-0"
-                  style={{ backgroundColor: "#EEF2FF", border: "1px solid #C7D2FE" }}
-                  aria-hidden
-                >
-                  <Icon className="w-5 h-5" style={{ color: "#141A5D" }} strokeWidth={1.75} />
-                </div>
+              <li key={label} className="card flex items-center gap-4 p-4">
+                <span className="icon-tile" aria-hidden>
+                  <Icon className="w-5 h-5" strokeWidth={1.75} />
+                </span>
                 <div className="min-w-0">
-                  <p
-                    className="text-xs font-semibold uppercase tracking-widest mb-0.5"
-                    style={{ color: "#94A3B8" }}
-                  >
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] mb-0.5" style={{ color: "var(--text-muted)" }}>
                     {label}
                   </p>
                   {href ? (
-                    <a
-                      href={href}
-                      className="font-semibold text-base block truncate transition-colors duration-200"
-                      style={{ color: "#1E293B" }}
-                      onMouseEnter={e => (e.currentTarget.style.color = "#141A5D")}
-                      onMouseLeave={e => (e.currentTarget.style.color = "#1E293B")}
-                    >
+                    <a href={href} className="font-semibold break-all hover:underline underline-offset-2" style={{ color: "var(--text)" }}>
                       {value}
                     </a>
                   ) : (
-                    <p className="font-semibold text-base" style={{ color: "#1E293B" }}>{value}</p>
+                    <p className="font-semibold" style={{ color: "var(--text)" }}>{value}</p>
                   )}
                 </div>
-              </div>
+              </li>
             ))}
+          </ul>
+          <p className="text-xs leading-relaxed pt-3" style={{ color: "var(--text-muted)" }}>
+            Moe Financial provides finance broking services and is not a lender. All applications are subject to lender approval.
+          </p>
+        </div>
 
-            {/* Disclaimer */}
-            <div className="pt-3 mt-1" style={{ borderTop: "1px solid #E2E8F0" }}>
-              <p className="text-xs leading-relaxed" style={{ color: "#94A3B8" }}>
-                Finance broking services only — not a lender. Always read terms before signing. Moe Financial, Melbourne VIC.
-              </p>
-            </div>
-          </div>
-
-          {/* Right — enquiry form */}
-          <div
-            className="rounded-xl p-7 sm:p-8"
-            style={{ backgroundColor: "#FFFFFF", border: "1px solid #E2E8F0", boxShadow: "0 4px 24px rgba(20,26,93,0.06)" }}
-          >
+        {/* Form */}
+        <div className="order-1 lg:order-2 card p-6 sm:p-8" style={{ boxShadow: "0 6px 28px rgba(20,26,93,0.07)" }}>
+          <div aria-live="polite">
             {status === "success" ? (
-              <div className="flex flex-col items-center justify-center gap-4 py-10 text-center">
-                <CheckCircle className="w-10 h-10" style={{ color: "#141A5D" }} strokeWidth={1.5} />
+              <div className="flex flex-col items-center gap-4 py-10 text-center">
+                <CheckCircle2 className="w-12 h-12" style={{ color: "var(--navy)" }} strokeWidth={1.5} aria-hidden />
                 <div>
-                  <p
-                    className="font-bold text-lg mb-1"
-                    style={{ fontFamily: "var(--font-heading)", color: "#1E293B" }}
-                  >
-                    Message Sent
-                  </p>
-                  <p className="text-sm" style={{ color: "#64748B" }}>
-                    Moe will be in touch within 24 hours.
+                  <h2 className="text-xl font-semibold mb-1">Thanks — your enquiry has been sent</h2>
+                  <p className="text-[0.9375rem]" style={{ color: "var(--text-body)" }}>
+                    Moe will be in touch, usually within 24 hours.
                   </p>
                 </div>
-                <button
-                  onClick={() => setStatus("idle")}
-                  className="text-sm underline underline-offset-2 transition-colors duration-200"
-                  style={{ color: "#141A5D" }}
-                >
-                  Send another message
+                <button type="button" onClick={() => setStatus("idle")} className="link-navy text-sm">
+                  Send another enquiry
                 </button>
               </div>
             ) : (
-              <form
-                noValidate
-                aria-label="Finance enquiry form"
-                onSubmit={handleSubmit}
-                className="space-y-5"
-              >
-                {/* Honeypot */}
-                <input type="text" name="_honeypot" style={{ display: "none" }} tabIndex={-1} autoComplete="off" aria-hidden="true" />
+              <form ref={formRef} noValidate aria-labelledby={id("form-title")} onSubmit={handleSubmit} className="space-y-5">
+                <div>
+                  <h2 id={id("form-title")} className="text-xl font-semibold mb-1">Request a free call</h2>
+                  <p className="text-sm" style={{ color: "var(--text-muted)" }}>
+                    Takes under a minute. <span aria-hidden>*</span> Required fields.
+                  </p>
+                </div>
+
+                {/* Formspree honeypot */}
+                <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
                 <input type="hidden" name="_subject" value="New Finance Enquiry — Moe Financial" />
 
-                {/* Full Name */}
                 <div>
-                  <label
-                    htmlFor={ids.name}
-                    className="block text-xs font-semibold uppercase tracking-widest mb-2"
-                    style={{ color: "#64748B" }}
-                  >
-                    Full Name <span style={{ color: "#ef4444" }} aria-hidden>*</span>
-                  </label>
-                  <input
-                    id={ids.name}
-                    name="name"
-                    type="text"
-                    autoComplete="name"
-                    placeholder="Your full name"
-                    style={fieldStyle}
-                    onFocus={e => {
-                      e.currentTarget.style.borderColor = "#141A5D";
-                      e.currentTarget.style.boxShadow = "0 0 0 3px rgba(20,26,93,0.08)";
-                    }}
-                    onBlur={e => {
-                      e.currentTarget.style.borderColor = errors.name ? "#ef4444" : "#E2E8F0";
-                      e.currentTarget.style.boxShadow = "none";
-                    }}
-                    aria-invalid={!!errors.name}
-                    aria-describedby={errors.name ? `${ids.name}-err` : undefined}
-                  />
-                  {errors.name && (
-                    <p id={`${ids.name}-err`} className="mt-1.5 text-xs" style={{ color: "#ef4444" }}>{errors.name}</p>
-                  )}
+                  <label htmlFor={id("name")} className="field-label">Full name <span aria-hidden>*</span></label>
+                  <input {...fieldProps("name")} type="text" autoComplete="name" />
+                  {errorFor("name")}
                 </div>
 
-                {/* Phone + Email */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid gap-5 sm:grid-cols-2">
                   <div>
-                    <label
-                      htmlFor={ids.phone}
-                      className="block text-xs font-semibold uppercase tracking-widest mb-2"
-                      style={{ color: "#64748B" }}
-                    >
-                      Phone <span style={{ color: "#ef4444" }} aria-hidden>*</span>
-                    </label>
-                    <input
-                      id={ids.phone}
-                      name="phone"
-                      type="tel"
-                      autoComplete="tel"
-                      placeholder="04XX XXX XXX"
-                      style={fieldStyle}
-                      onFocus={e => {
-                        e.currentTarget.style.borderColor = "#141A5D";
-                        e.currentTarget.style.boxShadow = "0 0 0 3px rgba(20,26,93,0.08)";
-                      }}
-                      onBlur={e => {
-                        e.currentTarget.style.borderColor = errors.phone ? "#ef4444" : "#E2E8F0";
-                        e.currentTarget.style.boxShadow = "none";
-                      }}
-                      aria-invalid={!!errors.phone}
-                      aria-describedby={errors.phone ? `${ids.phone}-err` : undefined}
-                    />
-                    {errors.phone && (
-                      <p id={`${ids.phone}-err`} className="mt-1.5 text-xs" style={{ color: "#ef4444" }}>{errors.phone}</p>
-                    )}
+                    <label htmlFor={id("phone")} className="field-label">Phone <span aria-hidden>*</span></label>
+                    <input {...fieldProps("phone")} type="tel" inputMode="tel" autoComplete="tel" placeholder="04XX XXX XXX" />
+                    {errorFor("phone")}
                   </div>
                   <div>
-                    <label
-                      htmlFor={ids.email}
-                      className="block text-xs font-semibold uppercase tracking-widest mb-2"
-                      style={{ color: "#64748B" }}
-                    >
-                      Email <span style={{ color: "#ef4444" }} aria-hidden>*</span>
-                    </label>
-                    <input
-                      id={ids.email}
-                      name="email"
-                      type="email"
-                      autoComplete="email"
-                      placeholder="your@email.com"
-                      style={fieldStyle}
-                      onFocus={e => {
-                        e.currentTarget.style.borderColor = "#141A5D";
-                        e.currentTarget.style.boxShadow = "0 0 0 3px rgba(20,26,93,0.08)";
-                      }}
-                      onBlur={e => {
-                        e.currentTarget.style.borderColor = errors.email ? "#ef4444" : "#E2E8F0";
-                        e.currentTarget.style.boxShadow = "none";
-                      }}
-                      aria-invalid={!!errors.email}
-                      aria-describedby={errors.email ? `${ids.email}-err` : undefined}
-                    />
-                    {errors.email && (
-                      <p id={`${ids.email}-err`} className="mt-1.5 text-xs" style={{ color: "#ef4444" }}>{errors.email}</p>
-                    )}
+                    <label htmlFor={id("email")} className="field-label">Email <span aria-hidden>*</span></label>
+                    <input {...fieldProps("email")} type="email" inputMode="email" autoComplete="email" />
+                    {errorFor("email")}
                   </div>
                 </div>
 
-                {/* Finance Type */}
                 <div>
-                  <label
-                    htmlFor={ids.loanType}
-                    className="block text-xs font-semibold uppercase tracking-widest mb-2"
-                    style={{ color: "#64748B" }}
-                  >
-                    Finance Type
-                  </label>
-                  <select
-                    id={ids.loanType}
-                    name="loanType"
-                    style={{ ...fieldStyle, appearance: "none", cursor: "pointer", color: "#64748B" }}
-                    onFocus={e => {
-                      e.currentTarget.style.borderColor = "#141A5D";
-                      e.currentTarget.style.boxShadow = "0 0 0 3px rgba(20,26,93,0.08)";
-                    }}
-                    onBlur={e => {
-                      e.currentTarget.style.borderColor = "#E2E8F0";
-                      e.currentTarget.style.boxShadow = "none";
-                    }}
-                  >
-                    <option value="">Select finance type…</option>
-                    {loanTypes.map(t => <option key={t} value={t}>{t}</option>)}
+                  <label htmlFor={id("loanType")} className="field-label">What do you need help with?</label>
+                  <select id={id("loanType")} name="loanType" className="field" ref={loanTypeRef} defaultValue="">
+                    <option value="">Select a finance type</option>
+                    {LOAN_TYPES.map((t) => (
+                      <option key={t} value={t}>{t}</option>
+                    ))}
                   </select>
                 </div>
 
-                {/* Message */}
                 <div>
-                  <label
-                    htmlFor={ids.message}
-                    className="block text-xs font-semibold uppercase tracking-widest mb-2"
-                    style={{ color: "#64748B" }}
-                  >
-                    Message <span style={{ color: "#ef4444" }} aria-hidden>*</span>
-                  </label>
+                  <label htmlFor={id("message")} className="field-label">Message <span aria-hidden>*</span></label>
                   <textarea
-                    id={ids.message}
-                    name="message"
+                    {...fieldProps("message")}
                     rows={4}
-                    placeholder="Tell Moe about your situation — timeframe, loan amount, any questions…"
-                    style={{ ...fieldStyle, resize: "none" }}
-                    onFocus={e => {
-                      e.currentTarget.style.borderColor = "#141A5D";
-                      e.currentTarget.style.boxShadow = "0 0 0 3px rgba(20,26,93,0.08)";
-                    }}
-                    onBlur={e => {
-                      e.currentTarget.style.borderColor = errors.message ? "#ef4444" : "#E2E8F0";
-                      e.currentTarget.style.boxShadow = "none";
-                    }}
-                    aria-invalid={!!errors.message}
-                    aria-describedby={errors.message ? `${ids.message}-err` : undefined}
+                    placeholder="Your situation, timeframe, approximate loan amount, or any questions"
+                    style={{ resize: "vertical" }}
                   />
-                  {errors.message && (
-                    <p id={`${ids.message}-err`} className="mt-1.5 text-xs" style={{ color: "#ef4444" }}>{errors.message}</p>
-                  )}
+                  {errorFor("message")}
                 </div>
 
-                {/* Submit */}
-                <button
-                  type="submit"
-                  disabled={status === "submitting"}
-                  className="w-full flex items-center justify-center gap-2 py-4 rounded-xl font-bold text-base transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed group"
-                  style={{ backgroundColor: "#141A5D", color: "#FFFFFF", minHeight: "52px" }}
-                  onMouseEnter={e => {
-                    if (status !== "submitting") {
-                      e.currentTarget.style.backgroundColor = "#0D1245";
-                      e.currentTarget.style.boxShadow = "0 6px 20px rgba(20,26,93,0.28)";
-                      e.currentTarget.style.transform = "translateY(-1px)";
-                    }
-                  }}
-                  onMouseLeave={e => {
-                    e.currentTarget.style.backgroundColor = "#141A5D";
-                    e.currentTarget.style.boxShadow = "none";
-                    e.currentTarget.style.transform = "translateY(0)";
-                  }}
-                >
-                  {status === "submitting" ? "Sending…" : "Send Message"}
-                  {status !== "submitting" && (
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden />
-                  )}
+                <button type="submit" disabled={status === "submitting"} className="btn btn-navy btn-lg w-full">
+                  {status === "submitting" ? "Sending…" : "Request my free call"}
                 </button>
 
                 {status === "error" && (
-                  <p className="text-xs text-center" style={{ color: "#ef4444" }}>
-                    Something went wrong. Please try again or call +61 481 293 396.
+                  <p role="alert" className="text-sm text-center" style={{ color: "#b91c1c" }}>
+                    Something went wrong. Please try again or call Moe on{" "}
+                    <a href={SITE.phoneHref} className="underline">{SITE.phoneDisplay}</a>.
                   </p>
                 )}
 
-                <p className="text-center text-xs" style={{ color: "#94A3B8" }}>
-                  Typically responds within 24 hours. No obligation required.
+                <p className="flex items-center justify-center gap-1.5 text-xs" style={{ color: "var(--text-muted)" }}>
+                  <Lock className="w-3.5 h-3.5" aria-hidden />
+                  Your details are only used to respond to your enquiry. No obligation.
                 </p>
               </form>
             )}

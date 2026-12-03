@@ -1,5 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Hanken_Grotesk, Source_Serif_4 } from "next/font/google";
+import { SITE } from "@/lib/site";
 import "./globals.css";
 
 const hanken = Hanken_Grotesk({
@@ -14,97 +15,66 @@ const sourceSerif = Source_Serif_4({
   variable: "--font-heading",
   weight: ["600", "700"],
   display: "swap",
-  style: ["normal"],
 });
 
-const SITE_URL = "https://moefinancial.com.au";
+const DESCRIPTION =
+  "Melbourne finance broker helping Australians secure home loans, refinancing, first home buyer loans, vehicle finance and business lending. 65+ lenders. Free, no-obligation consultation.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
+  metadataBase: new URL(SITE.url),
   title: {
-    default: "Moe Financial — Finance Broker Melbourne | Home Loans, Car Finance & Business Lending",
+    default: "Moe Financial — Finance & Mortgage Broker Melbourne",
     template: "%s | Moe Financial",
   },
-  description:
-    "Moe Financial is a Melbourne-based finance broker helping Australians secure home loans, refinancing, first home buyer loans, vehicle finance, and business lending. Compare 65+ lenders. Fast approvals.",
-  keywords: [
-    "finance broker Melbourne",
-    "home loans Melbourne",
-    "mortgage broker Melbourne",
-    "first home buyer loan Melbourne",
-    "refinancing Melbourne",
-    "car finance Melbourne",
-    "vehicle finance Melbourne",
-    "business loans Melbourne",
-    "equipment finance Australia",
-    "Moe Financial",
-    "Mohammed Elsayyed finance broker",
-    "finance broker Australia",
-    "compare home loans Melbourne",
-  ],
-  authors: [{ name: "Mohammed Elsayyed", url: SITE_URL }],
-  creator: "Moe Financial",
-  publisher: "Moe Financial",
+  description: DESCRIPTION,
+  applicationName: SITE.name,
+  authors: [{ name: SITE.broker, url: SITE.url }],
+  creator: SITE.name,
+  publisher: SITE.name,
+  formatDetection: { telephone: false },
   robots: {
     index: true,
     follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
   },
-  alternates: { canonical: SITE_URL },
+  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "en_AU",
-    url: SITE_URL,
-    siteName: "Moe Financial",
-    title: "Moe Financial — Finance Broker Melbourne",
-    description:
-      "Home loans, refinancing, first home buyers, vehicle finance and business lending. Melbourne based, Australia-wide. 500+ clients helped across 65+ lenders.",
-    images: [
-      {
-        url: `${SITE_URL}/og-image.png`,
-        width: 1200,
-        height: 630,
-        alt: "Moe Financial — Melbourne Finance Broker",
-      },
-    ],
+    url: "/",
+    siteName: SITE.name,
+    title: "Moe Financial — Finance & Mortgage Broker Melbourne",
+    description: DESCRIPTION,
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Moe Financial — Melbourne Finance Broker" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Moe Financial — Finance Broker Melbourne",
-    description:
-      "Home loans, refinancing, vehicle finance and business lending. 500+ clients helped across 65+ lenders.",
-    images: [`${SITE_URL}/og-image.png`],
+    title: "Moe Financial — Finance & Mortgage Broker Melbourne",
+    description: DESCRIPTION,
+    images: ["/og-image.png"],
   },
 };
 
-const jsonLd = {
+export const viewport: Viewport = {
+  themeColor: "#141A5D",
+  width: "device-width",
+  initialScale: 1,
+};
+
+const orgJsonLd = {
   "@context": "https://schema.org",
   "@type": "FinancialService",
-  name: "Moe Financial",
+  "@id": `${SITE.url}/#business`,
+  name: SITE.name,
   alternateName: ["Moe Finance", "Moe Financial Melbourne"],
-  description:
-    "Melbourne-based finance broker Mohammed Elsayyed (Moe) helps Australians access home loans, refinancing, first home buyer loans, vehicle finance, and business lending through 65+ lender partners.",
-  url: SITE_URL,
+  description: DESCRIPTION,
+  url: SITE.url,
+  image: `${SITE.url}/og-image.png`,
   telephone: "+61481293396",
-  email: "contact@moefinancial.com.au",
-  founder: {
-    "@type": "Person",
-    name: "Mohammed Elsayyed",
-    alternateName: "Moe",
-    jobTitle: "Finance Broker",
-  },
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Melbourne",
-    addressRegion: "VIC",
-    addressCountry: "AU",
-  },
+  email: SITE.email,
+  sameAs: [SITE.linkedin],
+  founder: { "@type": "Person", name: SITE.broker, alternateName: "Moe", jobTitle: "Finance Broker", knowsLanguage: ["en", "ar"] },
+  address: { "@type": "PostalAddress", addressLocality: "Melbourne", addressRegion: "VIC", addressCountry: "AU" },
   areaServed: { "@type": "Country", name: "Australia" },
   serviceType: [
     "Home Loans",
@@ -119,24 +89,14 @@ const jsonLd = {
   priceRange: "Free consultation",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en-AU"
-      className={`${hanken.variable} ${sourceSerif.variable} h-full antialiased`}
-    >
-      <head>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-      </head>
-      <body className="min-h-full flex flex-col overflow-x-hidden" style={{ backgroundColor: "#F8FAFC", color: "#1E293B" }}>
+    <html lang="en-AU" className={`${hanken.variable} ${sourceSerif.variable} antialiased`}>
+      <body className="min-h-screen flex flex-col">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-amber-600 focus:text-white focus:font-semibold focus:text-sm focus:shadow-lg"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-white focus:text-[#141A5D] focus:font-semibold focus:shadow-lg"
         >
           Skip to main content
         </a>
